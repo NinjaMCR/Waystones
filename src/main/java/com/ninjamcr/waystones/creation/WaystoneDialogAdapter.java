@@ -7,6 +7,8 @@ import org.bukkit.entity.Player;
 public interface WaystoneDialogAdapter {
     void open(Player player);
 
+    void close(Player player);
+
     default void registerHandlers(Waystones plugin) {
     }
 }

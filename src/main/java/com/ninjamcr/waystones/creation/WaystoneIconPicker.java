@@ -24,8 +24,10 @@ final class WaystoneIconPicker implements Listener {
         this.plugin = plugin;
     }
 
-    void open(Player player, Consumer<WaystoneIcon> onSelect) {
-        player.openInventory(new PickerInventory(onSelect).getInventory());
+    Inventory open(Player player, Consumer<WaystoneIcon> onSelect) {
+        Inventory inventory = new PickerInventory(onSelect).getInventory();
+        player.openInventory(inventory);
+        return inventory;
     }
 
     @EventHandler

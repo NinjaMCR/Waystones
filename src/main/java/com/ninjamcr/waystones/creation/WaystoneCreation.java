@@ -11,6 +11,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -25,7 +26,7 @@ import java.util.logging.Level;
 public final class WaystoneCreation {
     public static final String INPUT_NAME = "waystone_name";
     public static final String INPUT_DESCRIPTION = "waystone_description";
-    private static final long PENDING_TIMEOUT_MILLIS = 300_000L;
+    private static final long PENDING_TIMEOUT_TICKS = 300L * 20;
 
     private final Waystones plugin;
     private final NamespacedKey isWaystoneKey;
@@ -54,10 +55,11 @@ public final class WaystoneCreation {
         }
 
         UUID playerId = player.getUniqueId();
-        pendingPlacements.put(playerId,
-                new PendingPlacement(loc.clone(), System.currentTimeMillis()));
+        PendingPlacement pending = new PendingPlacement(loc.clone());
+        pendingPlacements.put(playerId, pending);
         try {
             dialogAdapter.open(player);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> expirePlacement(playerId, pending), PENDING_TIMEOUT_TICKS);
         } catch (RuntimeException | LinkageError ex) {
             pendingPlacements.remove(playerId);
             plugin.getLogger().log(Level.SEVERE, "Unable to open the Waystone creation dialog", ex);
@@ -68,15 +70,13 @@ public final class WaystoneCreation {
     public void chooseIcon(Player player, String submittedName, String submittedDescription) {
         UUID playerId = player.getUniqueId();
         runOnMainThread(() -> {
-            PendingPlacement pending = pendingPlacements.remove(playerId);
+            PendingPlacement pending = pendingPlacements.get(playerId);
             Player onlinePlayer = Bukkit.getPlayer(playerId);
-            if (pending == null || onlinePlayer == null || !onlinePlayer.isOnline()) {
-                return;
-            }
-            if (placementExpired(onlinePlayer, pending)) {
+            if (pending == null || pending.pickerInventory != null || onlinePlayer == null || !onlinePlayer.isOnline()) {
                 return;
             }
 
+            pendingPlacements.remove(playerId);
             if (submittedName == null) {
                 onlinePlayer.sendMessage("Invalid Waystone name. Please try again.");
                 return;
@@ -92,25 +92,36 @@ public final class WaystoneCreation {
                 return;
             }
             String desc = submittedDescription.trim();
-            if (desc.isEmpty() || desc.length() > 128) {
-                onlinePlayer.sendMessage("Waystone descriptions must contain 1-128 characters.");
+            if (desc.length() > 128) {
+                onlinePlayer.sendMessage("Waystone descriptions must contain 0-128 characters.");
                 return;
             }
 
-            iconPicker.open(onlinePlayer, icon -> {
-                if (!placementExpired(onlinePlayer, pending)) {
-                    createWaystone(onlinePlayer, pending.location(), name, icon, desc);
+            pending.pickerInventory = iconPicker.open(onlinePlayer, icon -> {
+                if (pendingPlacements.remove(playerId, pending)) {
+                    createWaystone(onlinePlayer, pending.location, name, icon, desc);
                 }
             });
+            pendingPlacements.put(playerId, pending);
         });
     }
 
-    private boolean placementExpired(Player player, PendingPlacement pending) {
-        if (System.currentTimeMillis() - pending.createdAtMillis() <= PENDING_TIMEOUT_MILLIS) {
-            return false;
+    private void expirePlacement(UUID playerId, PendingPlacement pending) {
+        if (!pendingPlacements.remove(playerId, pending)) {
+            return;
+        }
+        Player player = Bukkit.getPlayer(playerId);
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        if (pending.pickerInventory == null) {
+            dialogAdapter.close(player);
+        } else if (player.getOpenInventory().getTopInventory().equals(pending.pickerInventory)) {
+            player.closeInventory();
+        } else {
+            return;
         }
         player.sendMessage("Waystone placement expired. Please try again.");
-        return true;
     }
 
     public void cancel(Player player) {
@@ -216,5 +227,12 @@ public final class WaystoneCreation {
         return -1;
     }
 
-    private record PendingPlacement(Location location, long createdAtMillis) { }
+    private static final class PendingPlacement {
+        private final Location location;
+        private Inventory pickerInventory;
+
+        private PendingPlacement(Location location) {
+            this.location = location;
+        }
+    }
 }

@@ -57,4 +57,9 @@ public final class PaperDialogAdapter implements WaystoneDialogAdapter {
 
         ((Audience) player).showDialog(dialog);
     }
+
+    @Override
+    public void close(Player player) {
+        ((Audience) player).closeDialog();
+    }
 }

@@ -58,4 +58,9 @@ public final class SpigotDialogAdapter implements WaystoneDialogAdapter {
 
         player.showDialog(new ConfirmationDialog(base, chooseIcon, cancel));
     }
+
+    @Override
+    public void close(Player player) {
+        player.clearDialog();
+    }
 }

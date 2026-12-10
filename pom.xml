@@ -6,7 +6,7 @@
 
     <groupId>com.ninjamcr</groupId>
     <artifactId>waystones</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
     <packaging>jar</packaging>
     <name>waystones</name>
 
@@ -35,7 +35,7 @@
         <dependency>
             <groupId>org.spigotmc</groupId>
             <artifactId>spigot-api</artifactId>
-            <version>26.3-R0.1-SNAPSHOT</version>
+            <version>26.4-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
 
@@ -49,7 +49,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.3.build.164-beta</version>
+            <version>26.4.build.57-alpha</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
@@ -84,6 +84,12 @@
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+                <excludes><exclude>database/**</exclude></excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <includes><include>database/**</include></includes>
             </resource>
         </resources>
     </build>

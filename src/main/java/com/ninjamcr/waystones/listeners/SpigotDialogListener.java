@@ -10,12 +10,12 @@ import org.bukkit.event.player.PlayerCustomClickEvent;
 
 public final class SpigotDialogListener implements Listener {
     private final WaystoneCreation creation;
-    private final NamespacedKey createAction;
+    private final NamespacedKey chooseIconAction;
     private final NamespacedKey cancelAction;
 
-    public SpigotDialogListener(WaystoneCreation creation, NamespacedKey createAction, NamespacedKey cancelAction) {
+    public SpigotDialogListener(WaystoneCreation creation, NamespacedKey chooseIconAction, NamespacedKey cancelAction) {
         this.creation = creation;
-        this.createAction = createAction;
+        this.chooseIconAction = chooseIconAction;
         this.cancelAction = cancelAction;
     }
 
@@ -26,19 +26,25 @@ public final class SpigotDialogListener implements Listener {
             creation.cancel(event.getPlayer());
             return;
         }
-        if (!createAction.equals(action)) {
+        if (!chooseIconAction.equals(action)) {
             return;
         }
 
         JsonElement data = event.getData();
         String name = null;
+        String description = null;
         if (data != null && data.isJsonObject()) {
             JsonObject values = data.getAsJsonObject();
-            JsonElement value = values.get(WaystoneCreation.INPUT_NAME);
-            if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
-                name = value.getAsString();
+            JsonElement nameValue = values.get(WaystoneCreation.INPUT_NAME);
+            if (nameValue != null && nameValue.isJsonPrimitive() && nameValue.getAsJsonPrimitive().isString()) {
+                name = nameValue.getAsString();
+            }
+
+            JsonElement descValue = values.get(WaystoneCreation.INPUT_DESCRIPTION);
+            if (descValue != null && descValue.isJsonPrimitive() && descValue.getAsJsonPrimitive().isString()) {
+                description = descValue.getAsString();
             }
         }
-        creation.confirm(event.getPlayer(), name);
+        creation.chooseIcon(event.getPlayer(), name, description);
     }
 }

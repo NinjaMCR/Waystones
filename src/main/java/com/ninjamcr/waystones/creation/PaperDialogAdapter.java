@@ -23,6 +23,21 @@ public final class PaperDialogAdapter implements WaystoneDialogAdapter {
 
     @Override
     public void open(Player player) {
+        ActionButton chooseIcon = ActionButton.builder(Component.text("Choose icon and create"))
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player submittingPlayer) {
+                        creation.chooseIcon(submittingPlayer, view.getText(WaystoneCreation.INPUT_NAME), view.getText(WaystoneCreation.INPUT_DESCRIPTION));
+                    }
+                }, ClickCallback.Options.builder().uses(1).build()))
+                .build();
+        ActionButton cancel = ActionButton.builder(Component.text("Cancel"))
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player cancellingPlayer) {
+                        creation.cancel(cancellingPlayer);
+                    }
+                }, ClickCallback.Options.builder().uses(1).build()))
+                .build();
+
         Dialog dialog = Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(Component.text("Create Waystone"))
                         .inputs(List.of(DialogInput.text(WaystoneCreation.INPUT_NAME, Component.text("Waystone Name"))
@@ -30,25 +45,21 @@ public final class PaperDialogAdapter implements WaystoneDialogAdapter {
                                 .labelVisible(true)
                                 .initial("")
                                 .maxLength(32)
-                                .build()))
-                        .build())
-                .type(DialogType.confirmation(
-                        ActionButton.builder(Component.text("Create"))
-                                .action(DialogAction.customClick((view, audience) -> {
-                                    if (audience instanceof Player submittingPlayer) {
-                                        creation.confirm(submittingPlayer, view.getText(WaystoneCreation.INPUT_NAME));
-                                    }
-                                }, ClickCallback.Options.builder().uses(1).build()))
                                 .build(),
-                        ActionButton.builder(Component.text("Cancel"))
-                                .action(DialogAction.customClick((view, audience) -> {
-                                    if (audience instanceof Player cancellingPlayer) {
-                                        creation.cancel(cancellingPlayer);
-                                    }
-                                }, ClickCallback.Options.builder().uses(1).build()))
-                                .build()
-                )));
+                                DialogInput.text(WaystoneCreation.INPUT_DESCRIPTION, Component.text("Waystone Description"))
+                                        .width(300)
+                                        .labelVisible(true)
+                                        .initial("")
+                                        .maxLength(128)
+                                        .build()))
+                        .build())
+                .type(DialogType.confirmation(chooseIcon, cancel)));
 
         ((Audience) player).showDialog(dialog);
+    }
+
+    @Override
+    public void close(Player player) {
+        ((Audience) player).closeDialog();
     }
 }

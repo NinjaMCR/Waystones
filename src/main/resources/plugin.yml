@@ -3,3 +3,7 @@ version: '${project.version}'
 main: com.ninjamcr.waystones.Waystones
 api-version: '26.0'
 load: POSTWORLD
+commands:
+  waystones:
+    description: Run a Waystones command.
+    usage: /waystones

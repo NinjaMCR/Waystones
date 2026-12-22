@@ -53,19 +53,18 @@ public final class Waystones extends JavaPlugin {
         InventoryListener inventoryListener = new InventoryListener(this);
         PlayerListener playerListener = new PlayerListener(this);
 
+        waystonesCommand = new WaystonesCommand(recipeManager, waystones, this);
         recipeManager = new WaystoneRecipeManager(this);
         recipeManager.registerIfMissing();
         recipeManager.startRestoreCheck();
-        waystonesCommand = new WaystonesCommand(recipeManager);
+
         PluginManager pluginManager = getServer().getPluginManager();
-        if (pluginManager.getPermission(WaystonesCommand.GIVE_PERMISSION) == null) {
-            pluginManager.addPermission(new Permission(WaystonesCommand.GIVE_PERMISSION,
-                    "Allows a player to give themselves a Waystone.", PermissionDefault.OP));
-        }
+        SetupPermissions(pluginManager);
 
         pluginManager.registerEvents(blockListener, this);
         pluginManager.registerEvents(inventoryListener, this);
         pluginManager.registerEvents(playerListener, this);
+        pluginManager.registerEvents(waystonesCommand, this);
 
         if (!isPaperServer()) {
             Objects.requireNonNull(getCommand(WaystonesCommand.NAME), "Missing waystones command in plugin.yml")
@@ -78,6 +77,17 @@ public final class Waystones extends JavaPlugin {
             getLogger().info("Paper datapack is provided by the bootstrapper (waystones/provided).");
         }
         getLogger().info("Waystone Plugin successfully loaded!");
+    }
+
+    private static void SetupPermissions(PluginManager pluginManager) {
+        if (pluginManager.getPermission(WaystonesCommand.GIVE_PERMISSION) == null) {
+            pluginManager.addPermission(new Permission(WaystonesCommand.GIVE_PERMISSION,
+                    "Allows a player to give themselves a Waystone.", PermissionDefault.OP));
+        }
+        if (pluginManager.getPermission(WaystonesCommand.EDIT_PERMISSION) == null) {
+            pluginManager.addPermission(new Permission(WaystonesCommand.EDIT_PERMISSION,
+                    "Allows a player to edit a Waystone.", PermissionDefault.OP));
+        }
     }
 
     @Override

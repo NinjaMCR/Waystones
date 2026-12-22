@@ -2,6 +2,7 @@
 waystone-display-name: "§bWaystone"
 gui-title: "§8Select a Waystone Destination"
 world-selector-title: "§8Select a Dimension"
+edit-waystone-title: "§8Select a Waystone to edit"
 messages:
   placed: "§aYou have placed a Waystone!"
   teleport: "§aWoosh! Teleported to your selected Waystone."

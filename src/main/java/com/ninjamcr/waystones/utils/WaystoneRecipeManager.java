@@ -25,16 +25,11 @@ public final class WaystoneRecipeManager {
             return;
         }
 
-        String name = plugin.getConfig().getString("waystone-display-name", "§bWaystone");
-        ItemStack result = new ItemStack(Material.LODESTONE);
-        ItemMeta meta = result.getItemMeta();
-        if (meta == null) {
+        ItemStack result = getWaystoneItem();
+        if (result == null) {
             plugin.getLogger().severe("Could not create Waystone recipe item metadata.");
             return;
         }
-        meta.setDisplayName(name);
-        meta.getPersistentDataContainer().set(itemKey, PersistentDataType.BOOLEAN, true);
-        result.setItemMeta(meta);
 
         ShapedRecipe recipe = new ShapedRecipe(recipeKey, result);
         recipe.shape("III", "IEI", "III");
@@ -44,6 +39,19 @@ public final class WaystoneRecipeManager {
         if (!Bukkit.addRecipe(recipe)) {
             plugin.getLogger().warning("Failed to register Waystone crafting recipe.");
         }
+    }
+
+    public ItemStack getWaystoneItem() {
+        String name = plugin.getConfig().getString("waystone-display-name", "§bWaystone");
+        ItemStack result = new ItemStack(Material.LODESTONE);
+        ItemMeta meta = result.getItemMeta();
+        if (meta == null) {
+            return null;
+        }
+        meta.setDisplayName(name);
+        meta.getPersistentDataContainer().set(itemKey, PersistentDataType.BOOLEAN, true);
+        result.setItemMeta(meta);
+        return result;
     }
 
     public void startRestoreCheck() {

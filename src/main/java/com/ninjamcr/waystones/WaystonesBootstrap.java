@@ -1,18 +1,25 @@
 package com.ninjamcr.waystones;
 
+import com.ninjamcr.waystones.commands.WaystonesCommand;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 
-// Boostrap is only used by paper to load the waystones datapack
 public final class WaystonesBootstrap implements PluginBootstrap {
 
     @Override
     public void bootstrap(BootstrapContext context) {
+        // Resolve the plugin when a player runs the command, after onEnable initializes the handler.
+        context.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
+                event.registrar().register(WaystonesCommand.NAME, "Run a Waystones command.",
+                        (source, args) -> JavaPlugin.getPlugin(Waystones.class)
+                                .executeWaystonesCommand(source.getSender(), args)));
+
         context.getLifecycleManager().registerEventHandler(
                 LifecycleEvents.DATAPACK_DISCOVERY,
                 event -> {

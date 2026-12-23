@@ -1,15 +1,13 @@
 package com.ninjamcr.waystones.creation;
 
 import com.ninjamcr.waystones.Waystones;
+import com.ninjamcr.waystones.commands.WaystonesCommand;
 import com.ninjamcr.waystones.models.Waystone;
 import com.ninjamcr.waystones.models.WaystoneIcon;
-import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.data.type.Snow;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -19,6 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -30,14 +29,16 @@ public final class WaystoneCreation {
 
     private final Waystones plugin;
     private final NamespacedKey isWaystoneKey;
-    private final Map<UUID, PendingPlacement> pendingPlacements = new HashMap<>();
+    private final Map<UUID, PendingWaystone> pendingPlacements = new HashMap<>();
     private final WaystoneDialogAdapter dialogAdapter;
     private final WaystoneIconPicker iconPicker;
+    private final List<Waystone> waystones;
 
-    public WaystoneCreation(Waystones plugin) {
+    public WaystoneCreation(Waystones plugin, List<Waystone> waystones) {
         this.plugin = plugin;
         this.isWaystoneKey = new NamespacedKey(plugin, "is_waystone");
         this.iconPicker = new WaystoneIconPicker(plugin);
+        this.waystones = waystones;
         this.dialogAdapter = createAdapter();
         this.dialogAdapter.registerHandlers(plugin);
         Bukkit.getPluginManager().registerEvents(iconPicker, plugin);
@@ -55,10 +56,10 @@ public final class WaystoneCreation {
         }
 
         UUID playerId = player.getUniqueId();
-        PendingPlacement pending = new PendingPlacement(loc.clone());
+        PendingWaystone pending = new PendingWaystone(loc.clone(), null);
         pendingPlacements.put(playerId, pending);
         try {
-            dialogAdapter.open(player);
+            dialogAdapter.open(player, "Create new Waystone", "", "");
             Bukkit.getScheduler().runTaskLater(plugin, () -> expirePlacement(playerId, pending), PENDING_TIMEOUT_TICKS);
         } catch (RuntimeException | LinkageError ex) {
             pendingPlacements.remove(playerId);
@@ -67,10 +68,40 @@ public final class WaystoneCreation {
         }
     }
 
+    public void openWaystoneEditDialog(Player player, UUID editTargetId) {
+        if (!player.hasPermission(WaystonesCommand.EDIT_PERMISSION)){
+            player.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
+            return;
+        }
+
+        if (editTargetId == null) {
+            player.sendMessage(ChatColor.RED + "Error encountered with selecting waystone id");
+            return;
+        }
+
+        UUID playerId = player.getUniqueId();
+        Waystone waystoneFromId = getWaystoneFromId(editTargetId);
+        if (waystoneFromId == null) {
+            player.sendMessage(ChatColor.RED + "Error encountered with selecting waystone id");
+            return;
+        }
+
+        PendingWaystone pending = new PendingWaystone(null, editTargetId);
+        pendingPlacements.put(playerId, pending);
+        try {
+            dialogAdapter.open(player, "Edit Waystone", waystoneFromId.getName(), waystoneFromId.getDescription());
+            Bukkit.getScheduler().runTaskLater(plugin, () -> expirePlacement(playerId, pending), PENDING_TIMEOUT_TICKS);
+        } catch (RuntimeException | LinkageError ex) {
+            pendingPlacements.remove(playerId);
+            plugin.getLogger().log(Level.SEVERE, "Unable to open the Waystone edit dialog", ex);
+            player.sendMessage("Unable to open the Waystone dialog.");
+        }
+    }
+
     public void chooseIcon(Player player, String submittedName, String submittedDescription) {
         UUID playerId = player.getUniqueId();
         runOnMainThread(() -> {
-            PendingPlacement pending = pendingPlacements.get(playerId);
+            PendingWaystone pending = pendingPlacements.get(playerId);
             Player onlinePlayer = Bukkit.getPlayer(playerId);
             if (pending == null || pending.pickerInventory != null || onlinePlayer == null || !onlinePlayer.isOnline()) {
                 return;
@@ -99,14 +130,43 @@ public final class WaystoneCreation {
 
             pending.pickerInventory = iconPicker.open(onlinePlayer, icon -> {
                 if (pendingPlacements.remove(playerId, pending)) {
-                    createWaystone(onlinePlayer, pending.location, name, icon, desc);
+                    UUID editTargetId = pending.editTargetId;
+
+                    if (editTargetId == null) {
+                        createWaystone(onlinePlayer, pending.location, name, icon, desc);
+                    } else {
+                        Waystone targetWaystone = getWaystoneFromId(editTargetId);
+                        if (targetWaystone == null) {
+                            onlinePlayer.sendMessage(ChatColor.RED + "Waystone was broken while dialog was open");
+                            return;
+                        }
+                        if (!onlinePlayer.hasPermission(WaystonesCommand.EDIT_PERMISSION)){
+                            onlinePlayer.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
+                            return;
+                        }
+                        updateWaystone(onlinePlayer, targetWaystone, name, icon, desc);
+                    }
                 }
             });
+
             pendingPlacements.put(playerId, pending);
         });
     }
 
-    private void expirePlacement(UUID playerId, PendingPlacement pending) {
+    public Waystone getWaystoneFromId (UUID idToFind){
+        if (idToFind == null) {
+            return null;
+        }
+        for (Waystone waystone : waystones) {
+            if (idToFind.equals(waystone.getId())) {
+                return waystone;
+            }
+        }
+        plugin.getLogger().warning("Waystone with id " + idToFind + " not found.");
+        return null;
+    }
+
+    private void expirePlacement(UUID playerId, PendingWaystone pending) {
         if (!pendingPlacements.remove(playerId, pending)) {
             return;
         }
@@ -167,7 +227,7 @@ public final class WaystoneCreation {
         }
 
         Block block = location.getBlock();
-        if (!block.getType().isAir()) {
+        if (!block.getType().isAir() && !isReplaceable(block)) {
             player.sendMessage("The Waystone placement location is no longer empty.");
             return;
         }
@@ -211,6 +271,46 @@ public final class WaystoneCreation {
         player.sendMessage(plugin.getConfig().getString("messages.placed", "You placed a Waystone!"));
     }
 
+    private void updateWaystone(Player player, Waystone targetWaystone, String name, WaystoneIcon icon, String description) {
+        if (!player.isOnline() || !targetWaystone.getLocation().isWorldLoaded()) {
+            return;
+        }
+
+        if (!player.hasPermission(WaystonesCommand.EDIT_PERMISSION)){
+            player.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
+            return;
+        }
+
+        UUID idToUpdate = targetWaystone.getId();
+        Waystone waystone = new Waystone(idToUpdate, name, targetWaystone.getLocation().clone(), icon, description);
+        var index = waystones.indexOf(targetWaystone);
+        if (index < 0) {
+            player.sendMessage("This Waystone is no longer available");
+            return;
+        }
+
+        try {
+            if (!plugin.getDatabaseManager().updateWaystone(idToUpdate.toString(), name, description, icon.name())){
+                player.sendMessage(ChatColor.RED + "Could not update Waystone " + targetWaystone.getId());
+                return;
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().log(Level.SEVERE, "Could not update Waystone", ex);
+            player.sendMessage("Unable to update your Waystone due to database error");
+            return;
+        }
+
+        waystones.set(index, waystone);
+        player.sendMessage(plugin.getConfig().getString("messages.edit", "You have edited a Waystone"));
+    }
+
+    private boolean isReplaceable(Block block) {
+        if (block.getBlockData() instanceof Snow snow) {
+            return snow.getLayers() == 1;
+        }
+        return Tag.REPLACEABLE.isTagged(block.getType());
+    }
+
     private int findCustomWaystoneSlot(Player player) {
         ItemStack[] contents = player.getInventory().getContents();
         for (int slot = 0; slot < contents.length; slot++) {
@@ -227,12 +327,14 @@ public final class WaystoneCreation {
         return -1;
     }
 
-    private static final class PendingPlacement {
+    private static final class PendingWaystone {
         private final Location location;
+        private final UUID editTargetId;
         private Inventory pickerInventory;
 
-        private PendingPlacement(Location location) {
+        private PendingWaystone(Location location, UUID editTargetId) {
             this.location = location;
+            this.editTargetId = editTargetId;
         }
     }
 }

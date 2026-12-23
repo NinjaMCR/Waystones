@@ -35,20 +35,20 @@ public final class SpigotDialogAdapter implements WaystoneDialogAdapter {
     }
 
     @Override
-    public void open(Player player) {
+    public void open(Player player, String title, String initialName, String initialDescription) {
         TextInput nameInput = new TextInput(
                 WaystoneCreation.INPUT_NAME, new TextComponent("Waystone Name")
-        ).width(300).labelVisible(true).initial("").maxLength(32);
+        ).width(300).labelVisible(true).initial(initialName).maxLength(32);
 
         TextInput descInput = new TextInput(
                 WaystoneCreation.INPUT_DESCRIPTION, new TextComponent("Waystone Description")
-        ).width(300).labelVisible(true).initial("").maxLength(128);
+        ).width(300).labelVisible(true).initial(initialDescription).maxLength(128);
 
-        DialogBase base = new DialogBase(new TextComponent("Create Waystone"))
+        DialogBase base = new DialogBase(new TextComponent(title))
                 .inputs(List.of(nameInput, descInput));
 
         ActionButton chooseIcon = new ActionButton(
-                new TextComponent("Choose icon and create"),
+                new TextComponent("Choose icon"),
                 new CustomClickAction(chooseIconAction.toString())
         );
         ActionButton cancel = new ActionButton(

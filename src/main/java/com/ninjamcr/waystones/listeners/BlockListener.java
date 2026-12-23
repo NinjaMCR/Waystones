@@ -27,12 +27,13 @@ public class BlockListener implements Listener {
     private final WaystoneDestruction waystoneDestruction;
     private final NamespacedKey isWaystoneKey;
 
-    public BlockListener(Waystones plugin) {
+    public BlockListener(Waystones plugin, WaystoneCreation waystoneCreation) {
         this.plugin = plugin;
         this.blockUtils = new BlockUtils(plugin);
-        this.waystoneCreation = new WaystoneCreation(plugin);
+        this.waystoneCreation = waystoneCreation;
         this.waystoneDestruction = new WaystoneDestruction(plugin);
         this.isWaystoneKey = new NamespacedKey(plugin, "is_waystone");
+
     }
 
     @EventHandler(ignoreCancelled = true)

@@ -20,6 +20,7 @@ public class DatabaseManager {
     private String insertWaystone;
     private String deleteWaystone;
     private String selectWaystones;
+    private String updateWaystones;
 
     public DatabaseManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -36,6 +37,7 @@ public class DatabaseManager {
             insertWaystone = DatabaseMigrations.readResource("queries/insert-waystone.sql");
             deleteWaystone = DatabaseMigrations.readResource("queries/delete-waystone.sql");
             selectWaystones = DatabaseMigrations.readResource("queries/select-waystones.sql");
+            updateWaystones = DatabaseMigrations.readResource("queries/update-waystone.sql");
 
             Class.forName("org.sqlite.JDBC");
             connection = DriverManager.getConnection("jdbc:sqlite:" + dbFile.getAbsolutePath());
@@ -77,6 +79,18 @@ public class DatabaseManager {
         }
     }
 
+    public boolean updateWaystone(String id, String name, String description, String icon) {
+        try (PreparedStatement pstmt = connection.prepareStatement(updateWaystones)){
+            pstmt.setString(1, name);
+            pstmt.setString(2, description);
+            pstmt.setString(3, icon);
+            pstmt.setString(4, id);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not update Waystone " + id, e);
+        }
+    }
+
     // Delete a Waystone when broken
     public void deleteWaystone(Waystone ws) {
         try (PreparedStatement pstmt = connection.prepareStatement(deleteWaystone)) {
@@ -84,6 +98,15 @@ public class DatabaseManager {
             pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
+        }
+    }
+
+    public boolean deleteWaystoneById(UUID id) {
+        try (PreparedStatement pstmt = connection.prepareStatement(deleteWaystone)) {
+            pstmt.setString(1, id.toString());
+            return pstmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException(id.toString(), e);
         }
     }
 

@@ -2,8 +2,10 @@
 waystone-display-name: "§bWaystone"
 gui-title: "§8Select a Waystone Destination"
 world-selector-title: "§8Select a Dimension"
-edit-waystone-title: "§8Select a Waystone to edit"
+command-selection-waystone-title: "§8Select a Waystone"
+removal-confirmation-title: "§8Are you sure you want to remove this Waystone?"
 messages:
   placed: "§aYou have placed a Waystone!"
+  edit: "§aYou have edited a Waystone!"
   teleport: "§aWoosh! Teleported to your selected Waystone."
   broken: "§cWaystone has been broken and removed from the network."

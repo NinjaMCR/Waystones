@@ -7,13 +7,15 @@ import org.bukkit.inventory.InventoryHolder;
 
 import java.util.List;
 
-final class WaystoneEditMenuHolder implements InventoryHolder {
+final class WaystoneSelectionMenuHolder implements InventoryHolder {
     private final Inventory inventory;
     private final List<Waystone> waystones;
+    private final Commands operation;
 
-    WaystoneEditMenuHolder(String title, List<Waystone> waystones) {
+    WaystoneSelectionMenuHolder(String title, List<Waystone> waystones, Commands operation) {
         this.inventory = Bukkit.createInventory(this, 27, title);
         this.waystones = List.copyOf(waystones);
+        this.operation = operation;
     }
 
     @Override
@@ -23,5 +25,9 @@ final class WaystoneEditMenuHolder implements InventoryHolder {
 
     public List<Waystone> getWaystones() {
         return waystones;
+    }
+
+    public Commands getOperation() {
+        return operation;
     }
 }

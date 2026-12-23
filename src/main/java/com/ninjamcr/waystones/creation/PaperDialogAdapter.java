@@ -15,41 +15,41 @@ import java.util.List;
 
 // Class will only work on paper compatible servers
 public final class PaperDialogAdapter implements WaystoneDialogAdapter {
-    private final WaystoneCreation creation;
+    private final WaystoneCreation waystoneCreation;
 
-    public PaperDialogAdapter(WaystoneCreation creation) {
-        this.creation = creation;
+    public PaperDialogAdapter(WaystoneCreation waystoneCreation) {
+        this.waystoneCreation = waystoneCreation;
     }
 
     @Override
-    public void open(Player player) {
-        ActionButton chooseIcon = ActionButton.builder(Component.text("Choose icon and create"))
+    public void open(Player player, String title, String initialName, String initialDescription) {
+        ActionButton chooseIcon = ActionButton.builder(Component.text("Choose icon"))
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player submittingPlayer) {
-                        creation.chooseIcon(submittingPlayer, view.getText(WaystoneCreation.INPUT_NAME), view.getText(WaystoneCreation.INPUT_DESCRIPTION));
+                        waystoneCreation.chooseIcon(submittingPlayer, view.getText(WaystoneCreation.INPUT_NAME), view.getText(WaystoneCreation.INPUT_DESCRIPTION));
                     }
                 }, ClickCallback.Options.builder().uses(1).build()))
                 .build();
         ActionButton cancel = ActionButton.builder(Component.text("Cancel"))
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player cancellingPlayer) {
-                        creation.cancel(cancellingPlayer);
+                        waystoneCreation.cancel(cancellingPlayer);
                     }
                 }, ClickCallback.Options.builder().uses(1).build()))
                 .build();
 
         Dialog dialog = Dialog.create(builder -> builder.empty()
-                .base(DialogBase.builder(Component.text("Create Waystone"))
+                .base(DialogBase.builder(Component.text(title))
                         .inputs(List.of(DialogInput.text(WaystoneCreation.INPUT_NAME, Component.text("Waystone Name"))
                                 .width(300)
                                 .labelVisible(true)
-                                .initial("")
+                                .initial(initialName)
                                 .maxLength(32)
                                 .build(),
                                 DialogInput.text(WaystoneCreation.INPUT_DESCRIPTION, Component.text("Waystone Description"))
                                         .width(300)
                                         .labelVisible(true)
-                                        .initial("")
+                                        .initial(initialDescription)
                                         .maxLength(128)
                                         .build()))
                         .build())

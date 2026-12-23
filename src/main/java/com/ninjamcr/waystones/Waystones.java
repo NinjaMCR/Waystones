@@ -1,6 +1,7 @@
 package com.ninjamcr.waystones;
 
 import com.ninjamcr.waystones.commands.WaystonesCommand;
+import com.ninjamcr.waystones.creation.WaystoneCreation;
 import com.ninjamcr.waystones.database.DatabaseManager;
 import com.ninjamcr.waystones.listeners.BlockListener;
 import com.ninjamcr.waystones.listeners.InventoryListener;
@@ -23,6 +24,7 @@ public final class Waystones extends JavaPlugin {
     private DatabaseManager databaseManager;
     private WaystoneRecipeManager recipeManager;
     private WaystonesCommand waystonesCommand;
+    private WaystoneCreation waystoneCreation;
     public List<Waystone> waystones = new ArrayList<>();
 
     @Override
@@ -48,13 +50,15 @@ public final class Waystones extends JavaPlugin {
         databaseManager = new DatabaseManager(this);
         databaseManager.initialize();
         waystones.addAll(databaseManager.loadWaystones());
+        waystoneCreation = new WaystoneCreation(this, waystones);
 
-        BlockListener blockListener = new BlockListener(this);
+        BlockListener blockListener = new BlockListener(this, waystoneCreation);
         InventoryListener inventoryListener = new InventoryListener(this);
         PlayerListener playerListener = new PlayerListener(this);
 
-        waystonesCommand = new WaystonesCommand(recipeManager, waystones, this);
         recipeManager = new WaystoneRecipeManager(this);
+        waystonesCommand = new WaystonesCommand(recipeManager, waystones, this, waystoneCreation);
+
         recipeManager.registerIfMissing();
         recipeManager.startRestoreCheck();
 
@@ -87,6 +91,10 @@ public final class Waystones extends JavaPlugin {
         if (pluginManager.getPermission(WaystonesCommand.EDIT_PERMISSION) == null) {
             pluginManager.addPermission(new Permission(WaystonesCommand.EDIT_PERMISSION,
                     "Allows a player to edit a Waystone.", PermissionDefault.OP));
+        }
+        if (pluginManager.getPermission(WaystonesCommand.REMOVE_PERMISSION) == null) {
+            pluginManager.addPermission(new Permission(WaystonesCommand.REMOVE_PERMISSION,
+                    "Allows a player to remove a Waystone.", PermissionDefault.OP));
         }
     }
 

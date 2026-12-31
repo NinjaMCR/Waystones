@@ -5,6 +5,7 @@ import com.ninjamcr.waystones.creation.WaystoneCreation;
 import com.ninjamcr.waystones.models.Waystone;
 import com.ninjamcr.waystones.utils.BlockUtils;
 import com.ninjamcr.waystones.utils.WaystoneRecipeManager;
+import com.ninjamcr.waystones.utils.WaystoneStrings;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
@@ -133,7 +134,7 @@ public final class WaystonesCommand implements Listener {
             return;
         }
 
-        WaystoneRemovalConfirmationHolder holder = new WaystoneRemovalConfirmationHolder(plugin.getConfig().getString("removal-confirmation-title", "Are you sure?"), targetWaystone.getId());
+        WaystoneRemovalConfirmationHolder holder = new WaystoneRemovalConfirmationHolder(WaystoneStrings.getREMOVAL_CONFIRMATION_TITLE(), targetWaystone.getId());
         Inventory gui = holder.getInventory();
         ItemStack selector = createGuiWaystone(targetWaystone);
         if (selector == null) {
@@ -166,7 +167,7 @@ public final class WaystonesCommand implements Listener {
     }
 
     private void openWaystoneSelectionMenu(Player player, List<Waystone> matchedWaystones, int page, Commands operation) {
-        WaystoneSelectionMenuHolder inventory = new WaystoneSelectionMenuHolder(plugin.getConfig().getString("command-selection-waystone-title", "Select a Waystone"), matchedWaystones, operation);
+        WaystoneSelectionMenuHolder inventory = new WaystoneSelectionMenuHolder(WaystoneStrings.getCOMMAND_SELECTION_TITLE(), matchedWaystones, operation);
         Inventory gui = inventory.getInventory();
         int waystonesPerPage = 18;
 

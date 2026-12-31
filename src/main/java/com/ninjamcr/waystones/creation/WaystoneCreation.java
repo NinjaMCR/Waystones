@@ -268,7 +268,7 @@ public final class WaystoneCreation {
             }
         }
 
-        player.sendMessage(plugin.getConfig().getString("messages.placed", "You placed a Waystone!"));
+        player.sendMessage("§aYou have placed a Waystone!");
     }
 
     private void updateWaystone(Player player, Waystone targetWaystone, String name, WaystoneIcon icon, String description) {
@@ -301,7 +301,7 @@ public final class WaystoneCreation {
         }
 
         waystones.set(index, waystone);
-        player.sendMessage(plugin.getConfig().getString("messages.edit", "You have edited a Waystone"));
+        player.sendMessage("§aYou have edited a Waystone!");
     }
 
     private boolean isReplaceable(Block block) {

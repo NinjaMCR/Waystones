@@ -42,7 +42,7 @@ public final class WaystoneRecipeManager {
     }
 
     public ItemStack getWaystoneItem() {
-        String name = plugin.getConfig().getString("waystone-display-name", "§bWaystone");
+        String name = WaystoneStrings.getWAYSTONE_DISPLAY_NAME();
         ItemStack result = new ItemStack(Material.LODESTONE);
         ItemMeta meta = result.getItemMeta();
         if (meta == null) {

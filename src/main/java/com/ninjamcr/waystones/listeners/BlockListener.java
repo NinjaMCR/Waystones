@@ -67,9 +67,7 @@ public class BlockListener implements Listener {
         if (block.getType() == Material.LODESTONE && blockUtils.isBlockLocationInList(block.getLocation())) {
             event.setDropItems(false);
             waystoneDestruction.handleWaystoneBreak(block);
-            String brokenMsg = plugin.getConfig().getString(
-                    "messages.broken", "Waystone broken.");
-            event.getPlayer().sendMessage(brokenMsg);
+            event.getPlayer().sendMessage("§cWaystone has been broken and removed from the network.");
         }
     }
 

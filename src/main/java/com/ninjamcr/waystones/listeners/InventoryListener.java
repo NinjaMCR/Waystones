@@ -4,6 +4,7 @@ import com.ninjamcr.waystones.Waystones;
 import com.ninjamcr.waystones.interaction.WaystoneInteraction;
 import com.ninjamcr.waystones.models.SelectedWorld;
 import com.ninjamcr.waystones.utils.AdvancementUtils;
+import com.ninjamcr.waystones.utils.WaystoneStrings;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -26,8 +27,8 @@ public class InventoryListener implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        String worldSelectTitle = plugin.getConfig().getString("world-selector-title", "World Selector");
-        String wsNetTitle = plugin.getConfig().getString("gui-title", "Waystone Network");
+        String worldSelectTitle = WaystoneStrings.getWORLD_SELECTOR_TITLE();
+        String wsNetTitle = WaystoneStrings.getGUI_TITLE();
         if (!event.getView().getTitle().equals(wsNetTitle) && !event.getView().getTitle().equals(worldSelectTitle)) return;
 
         event.setCancelled(true);
@@ -99,9 +100,8 @@ public class InventoryListener implements Listener {
                         player.closeInventory();
                         player.teleport(target);
                         triggerAdvancementChecks(player, target, startPoint);
-
-                        String tpMsg = plugin.getConfig().getString("messages.teleport", "Teleported!");
-                        player.sendMessage(tpMsg);
+;
+                        player.sendMessage("§aWoosh! Teleported to your selected Waystone.");
                     }
                 }
             }

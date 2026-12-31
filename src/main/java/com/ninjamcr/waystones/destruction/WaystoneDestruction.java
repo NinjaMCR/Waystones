@@ -3,6 +3,7 @@ package com.ninjamcr.waystones.destruction;
 import com.ninjamcr.waystones.Waystones;
 import com.ninjamcr.waystones.models.Waystone;
 import com.ninjamcr.waystones.utils.BlockUtils;
+import com.ninjamcr.waystones.utils.WaystoneStrings;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -47,10 +48,7 @@ public class WaystoneDestruction {
         plugin.getDatabaseManager().deleteWaystone(ws);
 
         // Drop a waystone instead of a lodestone
-        String customName = plugin.getConfig().getString(
-                "waystone-display-name",
-                "§bWaystone"
-        );
+        String customName = WaystoneStrings.getWAYSTONE_DISPLAY_NAME();
 
         ItemStack waystoneItem = new ItemStack(Material.LODESTONE);
         ItemMeta meta = waystoneItem.getItemMeta();

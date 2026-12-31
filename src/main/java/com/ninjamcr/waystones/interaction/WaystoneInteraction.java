@@ -3,6 +3,7 @@ package com.ninjamcr.waystones.interaction;
 import com.ninjamcr.waystones.Waystones;
 import com.ninjamcr.waystones.models.SelectedWorld;
 import com.ninjamcr.waystones.models.Waystone;
+import com.ninjamcr.waystones.utils.WaystoneStrings;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -24,7 +25,7 @@ public class WaystoneInteraction {
     }
 
     public void openWorldSelectorGUI(Player player) {
-        String title = plugin.getConfig().getString("world-selector-title", "World Selector");
+        String title = WaystoneStrings.getWORLD_SELECTOR_TITLE();
         Inventory worldSelectorGui = Bukkit.createInventory(null, 9, title);
 
         NamespacedKey overworldKey = new NamespacedKey(plugin, "overworld");
@@ -56,7 +57,7 @@ public class WaystoneInteraction {
     }
 
     public void openWaystoneMenu(Player player, SelectedWorld selectedWorld, int page) {
-        String title = plugin.getConfig().getString("gui-title", "Waystone Network");
+        String title = WaystoneStrings.getGUI_TITLE();
         Inventory gui = Bukkit.createInventory(null, 36, title);
         int waystonesPerPage = 27;
 
